@@ -74,12 +74,12 @@ const now=new Date(),Y=now.getFullYear(),M=now.getMonth(),D=now.getDate(),P=`${Y
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DIA=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const CAT={comida:'❀',transporte:'➴',faculdade:'✐',lazer:'♪',beleza:'♡',casa:'⌂',outros:'✦'};
-const KEY='dinheirinho-v2';let S,tt='g',Q='',cr=0;
+const KEY='dinheirinho-v3';let S,tt='g',Q='',cr=0;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=S||{theme:'',save:300,filter:'todos',
-tx:[{id:1,t:'r',n:'mesada',v:1200,c:'outros',d:iso(1)},{id:2,t:'r',n:'freela de arte',v:350,c:'outros',d:iso(6)},{id:3,t:'g',n:'mercado',v:180,c:'comida',d:iso(3)},{id:4,t:'g',n:'uber',v:45,c:'transporte',d:iso(4)},{id:5,t:'g',n:'xerox da faculdade',v:22,c:'faculdade',d:iso(5)},{id:6,t:'g',n:'cinema com as amigas',v:38,c:'lazer',d:iso(7)},{id:7,t:'g',n:'skincare',v:89,c:'beleza',d:iso(8)}],
-bills:[{id:1,n:'spotify',v:21.9,d:12,paid:false},{id:2,n:'celular',v:35,d:15,paid:false},{id:3,n:'internet',v:60,d:20,paid:false}],
-goals:[{id:1,n:'viagem 2027 ✧',alvo:3000,gu:450},{id:2,n:'notebook novo',alvo:2500,gu:900}],
+S=S||{theme:'',save:300,ini:0,filter:'todos',
+tx:[],
+bills:[],
+goals:[],
 bud:{comida:600,transporte:200,faculdade:150,lazer:150,beleza:120,casa:300,outros:100}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const mt=()=>S.tx.filter(x=>x.d.startsWith(P));
@@ -101,11 +101,12 @@ function addGoal(){const n=$('#gn').value.trim(),a=num($('#ga').value);if(!n||!(
 function putGoal(id){const v=num($('#g'+id).value);if(!(v>0))return toast('quanto você guardou?');S.goals.find(g=>g.id===id).gu+=v;save();go()}
 function delGoal(id){S.goals=S.goals.filter(g=>g.id!==id);save();go()}
 function setBud(c,v){const n=num(v);if(n>=0){S.bud[c]=n;save();go()}}
+function setIni(v){const n=num(v);if(n>=0){S.ini=n;save();go()}}
 function setSave(v){const n=num(v);if(n>0){S.save=n;save();go()}}
 const KAO=['ᐡ⌯‘･‘⌯ᐡ','₍ᐢ﹘ܫ﹘ᐢ₎','૮꒰ ›̥̥̥ ⸝⸝ ‹̥̥ ꒱ა♡','ᗜ• ̯ •̥ ᗜ','₍₍⚞(˶˃ ꒳ ˂˶)⚟⁾⁾','（づᴗ_ᴗ）づ♡','՞⸝⸝>̫<⸝⸝՞⸜♡⸝','₍^꜆-˕-꜀^₎','˙૮ -ᆺ- ྀིა','໒꒰ྀི ˃̵ ࿁ ˂̵ ꒱ྀིა','໒꒰ྀི ˵ˊᯅˋ˵ ꒱ა','໒꒰ྀི ․ ․⸝⸝⸝ ꒱ა','໒꒰ྀི ∩⸝⸝∩ ꒱ྀི১','໒꒰ྀིᵔ ³ ᵔ ꒱ྀིა','૮꒰ྀི ◡ ˶ ◡ ꒱ྀི১','૮ᓀ｡ᓂ๑ა','(⸝⸝ᐡ. ̫ .ᐡ⸝⸝)'];
 const deco=`<p class="deco" style="letter-spacing:0">${KAO[Math.floor(Math.random()*KAO.length)]}</p>`;
 function home(){
- const m=mt(),rec=sum(m,'r'),gas=sum(m,'g'),sob=rec-gas;
+ const m=mt(),rec=sum(m,'r'),gas=sum(m,'g'),sob=(S.ini||0)+rec-gas;
  const first=new Date(Y,M,1).getDay(),dim=new Date(Y,M+1,0).getDate();
  let cells=['dom','seg','ter','qua','qui','sex','sáb'].map(d=>`<div class="h">${d}</div>`).join('')+'<i></i>'.repeat(first);
  for(let d=1;d<=dim;d++){const has=m.some(x=>+x.d.slice(8)===d),bl=S.bills.some(b=>b.d===d&&!b.paid);
@@ -113,7 +114,7 @@ function home(){
  const pend=S.bills.filter(b=>!b.paid).reduce((s,b)=>s+b.v,0),left=dim-D+1,day=(sob-pend)/left,gm=m.filter(x=>x.t==='g'),cs=Object.keys(CAT).map(c=>[c,gm.filter(x=>x.c===c).reduce((a,x)=>a+x.v,0)]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]),catH=cs.map(([c,v])=>`<div style="margin-bottom:6px"><div class="top"><small>${CAT[c]} ${c}</small><small>${brl(v)} · ${Math.round(v/gas*100)}%</small></div><div class="bar"><i style="width:${pc(v,gas)}%"></i></div></div>`).join('')||'<small>૮꒰ ›̥̥̥ ⸝⸝ ‹̥̥ ꒱ა sem gastos ainda</small>';
  const bills=S.bills.map(b=>`<div class="row"><span class="ck ${b.paid?'on':''}" onclick="pay(${b.id})"></span><div class="grow"><b>${esc(b.n)}</b><small>vence dia ${b.d}</small></div><span class="pill">${brl(b.v)}</span><button class="x" onclick="delBill(${b.id})">×</button></div>`).join('');
  return `<div class="card pink"><div class="top" style="align-items:center"><div><small>${DIA[now.getDay()]}, ${D} de ${MES[M]} ♡</small><h1>honey tithe ૮꒰ྀི ◡ ˶ ◡ ꒱ྀི১</h1></div></div></div>
- <div class="card"><h2>saldo de ${MES[M]} ♡</h2><div class="big ${sob<0?'out':''}">${brl(sob)}</div><div class="chips"><span class="pill">entrou ${brl(rec)}</span><span class="pill">saiu ${brl(gas)}</span></div></div>
+ <div class="card"><h2>saldo de ${MES[M]} ♡</h2><div class="big ${sob<0?'out':''}">${brl(sob)}</div><div class="chips"><span class="pill">entrou ${brl(rec)}</span><span class="pill">saiu ${brl(gas)}</span></div><div style="margin-top:8px"><small>saldo inicial (o que você já tinha):</small> <input value="${S.ini||0}" inputmode="decimal" onchange="setIni(this.value)" style="width:110px;margin-left:6px;padding:5px 10px"></div></div>
  <div class="card"><h2>posso gastar por dia ♡</h2><div class="big ${day<=0?'out':''}" style="font-size:24px">${brl(day)}</div><small>já descontando ${brl(pend)} de contas a pagar · faltam ${left} dias no mês</small></div>
  <div class="card"><h2>quanto sobrou pra guardar ♡</h2><div class="bar"><i style="width:${pc(sob,S.save)}%"></i></div><small>meta do mês:</small><input value="${S.save}" inputmode="decimal" onchange="setSave(this.value)" style="width:110px;margin-left:6px;padding:5px 10px"></div>
  <div class="card"><h2>próximos vencimentos ♡</h2>${bills}<div class="f" style="margin-top:8px;grid-template-columns:1fr 1fr 64px"><input id="bn" placeholder="conta"><input id="bv" inputmode="decimal" placeholder="valor"><input id="bd" inputmode="numeric" placeholder="dia"></div><button class="btn" onclick="addBill()">+ conta</button></div>
@@ -143,5 +144,6 @@ function go(){const h=location.hash.slice(1)||'inicio',V={inicio:home,gastos,met
  $('#v').innerHTML=(V[h]||home)();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(V[h]?h:'inicio')))}
 addEventListener('hashchange',()=>{scrollTo(0,0);go()});go();
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
